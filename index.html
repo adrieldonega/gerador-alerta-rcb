@@ -1,285 +1,344 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gerador de Alerta RCB</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Segoe UI', Calibri, sans-serif;
-      font-size: 15px;
-      background: #f0f4f8;
-      color: #1a1a2e;
-      min-height: 100vh;
-      padding: 32px 16px;
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Gerador de Alerta RCB</title>
+<style>
+  /* layout: cartão de entrada no topo, preview abaixo, lado a lado em telas largas */
+  :root {
+    --bg: #f0f4f8;
+    --surface: #ffffff;
+    --border: #dde3ea;
+    --text: #1a1a2e;
+    --text-dim: #5b6472;
+    --accent: #1E90FF;
+    --accent-dark: #0055cc;
+    --ok: #1a7a3c;
+    --warn: #c0392b;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #10141c;
+      --surface: #1a2030;
+      --border: #2a3245;
+      --text: #e8ecf4;
+      --text-dim: #9aa4b8;
+      --accent: #4da2ff;
+      --accent-dark: #7fbaff;
+      --ok: #4ade80;
+      --warn: #ff7a6e;
+      color-scheme: dark;
     }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10141c;
+    --surface: #1a2030;
+    --border: #2a3245;
+    --text: #e8ecf4;
+    --text-dim: #9aa4b8;
+    --accent: #4da2ff;
+    --accent-dark: #7fbaff;
+    --ok: #4ade80;
+    --warn: #ff7a6e;
+    color-scheme: dark;
+  }
 
-    h1 {
-      font-size: 20px;
-      font-weight: 700;
-      color: #1E90FF;
-      margin-bottom: 4px;
-    }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', 'Segoe UI', Calibri, sans-serif;
+    font-size: 15px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 28px;
+  }
 
-    .subtitle {
-      font-size: 13px;
-      color: #666;
-      margin-bottom: 24px;
-    }
+  h1 { font-family: 'Space Grotesk', 'Segoe UI', sans-serif; font-size: 20px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: var(--text-dim); margin-bottom: 20px; max-width: 760px; }
 
-    .card {
-      background: #fff;
-      border-radius: 10px;
-      box-shadow: 0 2px 16px rgba(30,144,255,0.10);
-      padding: 24px 28px;
-      max-width: 860px;
-      margin: 0 auto 24px;
-    }
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+  @media (min-width: 900px) {
+    .layout { grid-template-columns: 420px 1fr; align-items: start; }
+  }
 
-    label {
-      display: block;
-      font-size: 13px;
-      color: #555;
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 24px;
+    min-width: 0;
+  }
 
-    textarea {
-      width: 100%;
-      font-family: 'Courier New', monospace;
-      font-size: 12px;
-      resize: vertical;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      padding: 10px 12px;
-      line-height: 1.5;
-      color: #222;
-      background: #fafafa;
-    }
+  label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 6px; font-weight: 600; }
 
-    textarea:focus { outline: 2px solid #1E90FF; border-color: #1E90FF; }
+  textarea {
+    width: 100%;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 12px;
+    resize: vertical;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+  }
+  textarea:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
 
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+  .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
 
-    button {
-      padding: 9px 22px;
-      font-size: 14px;
-      font-weight: 600;
-      border-radius: 6px;
-      cursor: pointer;
-      border: none;
-      transition: opacity 0.15s;
-    }
+  button {
+    padding: 9px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    border: none;
+    transition: opacity 0.15s;
+  }
+  button:hover { opacity: 0.88; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    button:hover { opacity: 0.88; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .btn-copy { background: var(--ok); color: #fff; display: none; }
+  .btn-download { background: var(--accent-dark); color: #fff; display: none; }
 
-    .btn-primary { background: #1E90FF; color: #fff; }
-    .btn-secondary { background: #e8edf3; color: #333; }
-    .btn-download { background: #28a745; color: #fff; display: none; }
+  #status { font-size: 13px; }
 
-    #status {
-      font-size: 13px;
-      margin-left: 8px;
-    }
+  .preview-card { min-width: 0; }
+  .preview-card h2 { font-size: 13px; color: var(--text-dim); margin-bottom: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .preview-empty {
+    height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
+    font-size: 13px;
+    text-align: center;
+    padding: 0 20px;
+  }
 
-    /* Preview */
-    #preview-section { display: none; max-width: 860px; margin: 0 auto; }
+  iframe {
+    width: 100%;
+    height: 560px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    display: none;
+  }
+</style>
 
-    #preview-section h2 {
-      font-size: 14px;
-      color: #555;
-      margin-bottom: 8px;
-    }
+<div class="layout">
+  <div>
+    <h1>Gerador de Alerta RCB</h1>
+    <p class="subtitle">Cole o HTML do e-mail de alerta de robôs parados (modelo com colunas Motivo / Robô / Tipo / Usuário CRM / Usuário RCB / Servidor / Detalhe). O sistema monta a versão final, pronta para enviar.</p>
 
-    iframe {
-      width: 100%;
-      height: 520px;
-      border: 1px solid #dde3ea;
-      border-radius: 10px;
-      background: #fff;
-    }
-  </style>
-</head>
-<body>
+    <div class="card">
+      <label for="input-html">HTML do e-mail</label>
+      <textarea id="input-html" rows="14" placeholder="Cole aqui o HTML do e-mail de alerta RCB..."></textarea>
 
-  <div style="max-width:860px; margin:0 auto 16px;">
-    <h1>⚙️ Gerador de Alerta RCB</h1>
-    <p class="subtitle">Cole o HTML do e-mail abaixo → clique em Gerar → baixe o arquivo pronto.</p>
-  </div>
-
-  <div class="card">
-    <label>Cole o HTML do e-mail aqui:</label>
-    <textarea id="input-html" rows="14" placeholder="Cole aqui o HTML do e-mail de alerta RCB..."></textarea>
-
-    <div class="btn-row">
-      <button class="btn-primary" onclick="gerarDocumento()">▶ Gerar Documento</button>
-      <button class="btn-secondary" onclick="limpar()">🗑 Limpar</button>
-      <button class="btn-download" id="btn-download" onclick="baixarHTML()">⬇ Baixar .html</button>
-      <span id="status"></span>
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-gerar">Gerar documento</button>
+        <button class="btn-secondary" id="btn-limpar">Limpar</button>
+        <button class="btn-copy" id="btn-copy">Copiar HTML</button>
+        <button class="btn-download" id="btn-download">Baixar .html</button>
+      </div>
+      <p id="status" style="margin-top:10px"></p>
     </div>
   </div>
 
-  <div id="preview-section">
-    <h2>📄 Preview do documento gerado:</h2>
+  <div class="card preview-card">
+    <h2>Preview do documento gerado</h2>
+    <div class="preview-empty" id="preview-empty">O resultado aparece aqui assim que você gerar o documento.</div>
     <iframe id="preview-frame"></iframe>
   </div>
+</div>
 
-  <script>
-    let htmlGerado = '';
+<script>
+  let htmlGerado = '';
 
-    function gerarDocumento() {
-      const raw = document.getElementById('input-html').value.trim();
-      if (!raw) {
-        setStatus('⚠️ Cole o HTML antes de gerar.', '#c0392b');
-        return;
-      }
+  function normalizar(str) {
+    return str.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+  }
 
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(raw, 'text/html');
+  function setStatus(msg, color) {
+    const el = document.getElementById('status');
+    el.textContent = msg;
+    el.style.color = color || 'var(--text-dim)';
+  }
 
-      const rows = doc.querySelectorAll('table tr');
-      const robots = [];
-      rows.forEach((tr, i) => {
-        if (i === 0) return;
-        const tds = tr.querySelectorAll('td');
-        if (tds.length >= 5) {
-          robots.push({
-            robo:     tds[0].textContent.trim(),
-            tipo:     tds[1].textContent.trim(),
-            usrCrm:  tds[2].textContent.trim(),
-            usrRcb:  tds[3].textContent.trim(),
-            servidor: tds[4].textContent.trim()
-          });
-        }
+  function gerarDocumento() {
+    const raw = document.getElementById('input-html').value.trim();
+    if (!raw) {
+      setStatus('Cole o HTML antes de gerar.', 'var(--warn)');
+      return;
+    }
+
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(raw, 'text/html');
+    const table = doc.querySelector('table');
+    if (!table) {
+      setStatus('Nenhuma tabela encontrada no HTML colado.', 'var(--warn)');
+      return;
+    }
+
+    const headerCells = table.querySelectorAll('tr:first-child th, tr:first-child td');
+    const colIndex = {};
+    headerCells.forEach((cell, i) => {
+      const key = normalizar(cell.textContent);
+      if (key.includes('motivo')) colIndex.motivo = i;
+      else if (key.includes('robo')) colIndex.robo = i;
+      else if (key.includes('tipo')) colIndex.tipo = i;
+      else if (key.includes('usuario crm')) colIndex.usrCrm = i;
+      else if (key.includes('usuario rcb')) colIndex.usrRcb = i;
+      else if (key.includes('servidor')) colIndex.servidor = i;
+      else if (key.includes('detalhe')) colIndex.detalhe = i;
+    });
+
+    const rows = table.querySelectorAll('tr');
+    const robots = [];
+    rows.forEach((tr, i) => {
+      if (i === 0) return;
+      const tds = tr.querySelectorAll('td');
+      if (tds.length === 0) return;
+      const get = (key) => colIndex[key] !== undefined && tds[colIndex[key]]
+        ? tds[colIndex[key]].textContent.trim() : '';
+      robots.push({
+        motivo: get('motivo'), robo: get('robo'), tipo: get('tipo'),
+        usrCrm: get('usrCrm'), usrRcb: get('usrRcb'),
+        servidor: get('servidor'), detalhe: get('detalhe')
       });
+    });
 
-      if (robots.length === 0) {
-        setStatus('⚠️ Nenhum robô encontrado na tabela.', '#c0392b');
-        return;
-      }
+    if (robots.length === 0) {
+      setStatus('Nenhum robô encontrado na tabela.', 'var(--warn)');
+      return;
+    }
 
-      const timeMatch = raw.match(/(\d{2}:\d{2}:\d{2})/);
-      const hora = timeMatch ? timeMatch[1] : new Date().toLocaleTimeString('pt-BR');
+    const timeMatch = raw.match(/(\d{2}:\d{2}:\d{2})/);
+    const hora = timeMatch ? timeMatch[1] : new Date().toLocaleTimeString('pt-BR');
 
-      function badgeStyle(tipo) {
-        return tipo.toUpperCase() === 'ACORDOS'
-          ? 'background:#e3f2fd;color:#0d47a1'
-          : 'background:#fce4ec;color:#880e4f';
-      }
+    function badgeStyle(tipo) {
+      return tipo.toUpperCase() === 'ACORDOS'
+        ? 'background:#e3f2fd;color:#0d47a1'
+        : 'background:#fce4ec;color:#880e4f';
+    }
 
-      const rowsHTML = robots.map(r => `
-        <tr>
-          <td>${r.robo}</td>
-          <td style="text-align:center">
-            <span style="display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600;${badgeStyle(r.tipo)}">${r.tipo}</span>
-          </td>
-          <td>${r.usrCrm}</td>
-          <td>${r.usrRcb}</td>
-          <td style="font-family:monospace;font-size:13px;color:#555">${r.servidor}</td>
-        </tr>`).join('');
+    const rowsHTML = robots.map(r => `
+      <tr>
+        <td align="left">${r.motivo}</td>
+        <td align="center">${r.robo}</td>
+        <td align="center">
+          <span style="display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600;${badgeStyle(r.tipo)}">${r.tipo}</span>
+        </td>
+        <td align="left">${r.usrCrm}</td>
+        <td align="left">${r.usrRcb}</td>
+        <td align="left" style="font-family:monospace;font-size:13px;color:#555">${r.servidor}</td>
+        <td align="left" style="font-size:13px;color:#666">${r.detalhe}</td>
+      </tr>`).join('');
 
-      htmlGerado = `<!DOCTYPE html>
+    htmlGerado = `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Alerta – Acesso RCB Santander</title>
-  <style>
-    *{box-sizing:border-box;margin:0;padding:0}
-    body{font-family:Calibri,'Segoe UI',sans-serif;font-size:15px;background:#f0f4f8;color:#1a1a2e;padding:32px 16px;display:flex;justify-content:center}
-    .card{background:#fff;border-radius:10px;box-shadow:0 2px 16px rgba(30,144,255,.1);max-width:720px;width:100%;overflow:hidden}
-    .header{background:linear-gradient(135deg,#1E90FF,#0055cc);padding:24px 32px;display:flex;align-items:center;gap:14px}
-    .header-icon{width:44px;height:44px;background:rgba(255,255,255,.18);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-    .header h1{color:#fff;font-size:17px;font-weight:700}
-    .header p{color:rgba(255,255,255,.8);font-size:13px;margin-top:2px}
-    .body{padding:28px 32px}
-    .body p{color:#333;line-height:1.65;margin-bottom:14px}
-    .alert-banner{background:#fff8e1;border-left:4px solid #f5a623;padding:12px 16px;font-size:14px;color:#7a5500;margin-bottom:20px;display:flex;align-items:flex-start;gap:10px}
-    table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px}
-    thead tr{background:#1E90FF;color:#fff}
-    thead th{padding:10px 12px;text-align:left;font-weight:600;white-space:nowrap}
-    tbody tr{border-bottom:1px solid #e8edf3}
-    tbody tr:hover{background:#f5f9ff}
-    tbody td{padding:9px 12px;color:#2c2c2c;vertical-align:middle}
-    .contact-block{background:#f0f7ff;border-radius:6px;padding:14px 18px;font-size:14px;color:#1a3a5c;margin-bottom:20px}
-    .contact-block a{color:#1E90FF;font-weight:600;text-decoration:none}
-    .footer{border-top:1px solid #e8edf3;padding:14px 32px;font-size:12px;color:#888;text-align:right}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alerta – Acesso RCB Santander</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Calibri,'Segoe UI',sans-serif;font-size:15px;background:#f0f4f8;color:#1a1a2e;padding:32px 16px;display:flex;justify-content:center}
+.card{background:#fff;border-radius:10px;box-shadow:0 2px 16px rgba(30,144,255,.1);max-width:900px;width:100%;overflow:hidden}
+.header{background:linear-gradient(135deg,#1E90FF,#0055cc);padding:24px 32px;display:flex;align-items:center;gap:14px}
+.header-icon{width:44px;height:44px;background:rgba(255,255,255,.18);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.header h1{color:#fff;font-size:17px;font-weight:700}
+.header p{color:rgba(255,255,255,.8);font-size:13px;margin-top:2px}
+.body{padding:28px 32px}
+.body p{color:#333;line-height:1.65;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px}
+thead tr{background:#1E90FF;color:#fff}
+thead th{padding:10px 12px;text-align:left;font-weight:600;white-space:nowrap}
+tbody tr{border-bottom:1px solid #e8edf3}
+tbody tr:hover{background:#f5f9ff}
+tbody td{padding:9px 12px;color:#2c2c2c;vertical-align:middle}
+.contact-block{background:#f0f7ff;border-radius:6px;padding:14px 18px;font-size:14px;color:#1a3a5c;margin-bottom:20px}
+.contact-block a{color:#1E90FF;font-weight:600;text-decoration:none}
+.footer{border-top:1px solid #e8edf3;padding:14px 32px;font-size:12px;color:#888;text-align:right}
+</style>
 </head>
 <body>
-  <div class="card">
-    <div class="header">
-      <div class="header-icon">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
-      </div>
-      <div>
-        <h1>Alerta – Acesso RCB Santander</h1>
-        <p>Filas paradas · Robô de Consulta Parcelas</p>
-      </div>
-    </div>
-    <div class="body">
-      <p><strong>Prezado(a),</strong></p>
-      <div class="alert-banner">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="#f5a623" style="flex-shrink:0;margin-top:1px"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
-        <span>Existem <strong>filas paradas</strong> do robô de Consulta Parcelas no RCB do Santander. Verifique os acessos listados abaixo.</span>
-      </div>
-      <p>Gentileza verificar o <strong>ACESSO RCB</strong> dos usuários abaixo.</p>
-      <table>
-        <thead>
-          <tr><th>Robô</th><th>Tipo</th><th>Usuário CRM</th><th>Usuário RCB</th><th>Servidor</th></tr>
-        </thead>
-        <tbody>${rowsHTML}</tbody>
-      </table>
-      <div class="contact-block">
-        📧 Para substituição de usuário, encaminhe para
-        <a href="mailto:help-me@comuniki.me">help-me@comuniki.me</a>
-        informando o novo usuário a ser alocado na fila.
-      </div>
-      <p>No momento, estamos direcionando as requisições para outras filas a fim de evitar impacto operacional.</p>
-    </div>
-    <div class="footer">⏱ E-mail disparado automaticamente às <strong>${hora}</strong></div>
-  </div>
+<div class="card">
+<div class="header">
+<div class="header-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div>
+<div><h1>Alerta – Acesso RCB Santander</h1><p>Robôs parados · Consulta Parcelas / Cadastrar Acordo</p></div>
+</div>
+<div class="body">
+<p><strong>Prezado(a),</strong></p>
+<p>Gentileza verificar o <strong>ACESSO RCB</strong> dos usuários abaixo, pois existem senhas prestes a expirar e/ou filas paradas do robô no RCB do Santander.</p>
+<table>
+<thead><tr><th>Motivo</th><th>Robô</th><th>Tipo</th><th>Usuário CRM</th><th>Usuário RCB</th><th>Servidor</th><th>Detalhe</th></tr></thead>
+<tbody>${rowsHTML}</tbody>
+</table>
+<div class="contact-block">Caso este usuário precise ser substituído, gentileza encaminhar para <a href="mailto:help-me@comuniki.me">help-me@comuniki.me</a>, informando o novo usuário que deve ser alocado na fila.</div>
+<p>No momento, estaremos direcionando as requisições para outras filas, para que não haja impacto operacional.</p>
+</div>
+<div class="footer">Este e-mail foi disparado automaticamente às <strong>${hora}</strong></div>
+</div>
 </body>
 </html>`;
 
-      const frame = document.getElementById('preview-frame');
-      frame.srcdoc = htmlGerado;
-      document.getElementById('preview-section').style.display = 'block';
-      document.getElementById('btn-download').style.display = 'inline-block';
-      setStatus('✅ ' + robots.length + ' robô(s) detectado(s). Documento pronto!', '#1a7a3c');
-    }
+    const frame = document.getElementById('preview-frame');
+    frame.srcdoc = htmlGerado;
+    frame.style.display = 'block';
+    document.getElementById('preview-empty').style.display = 'none';
+    document.getElementById('btn-download').style.display = 'inline-block';
+    document.getElementById('btn-copy').style.display = 'inline-block';
+    setStatus(robots.length + ' robô(s) detectado(s). Documento pronto.', 'var(--ok)');
+  }
 
-    function baixarHTML() {
-      if (!htmlGerado) return;
-      const blob = new Blob([htmlGerado], { type: 'text/html' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'alerta_rcb_' + new Date().toISOString().slice(0, 10) + '.html';
-      a.click();
+  async function baixarHTML() {
+    if (!htmlGerado) return;
+    const downloads = await claude.use('downloads');
+    if (!downloads) {
+      setStatus('Download indisponível aqui. Use "Copiar HTML".', 'var(--warn)');
+      return;
     }
-
-    function limpar() {
-      document.getElementById('input-html').value = '';
-      document.getElementById('preview-section').style.display = 'none';
-      document.getElementById('btn-download').style.display = 'none';
-      setStatus('', '');
-      htmlGerado = '';
+    try {
+      await downloads.save({
+        filename: 'alerta_rcb_' + new Date().toISOString().slice(0, 10) + '.html',
+        data: htmlGerado
+      });
+    } catch (e) {
+      setStatus('Não foi possível baixar. Use "Copiar HTML".', 'var(--warn)');
     }
+  }
 
-    function setStatus(msg, color) {
-      const el = document.getElementById('status');
-      el.textContent = msg;
-      el.style.color = color;
+  async function copiarHTML() {
+    if (!htmlGerado) return;
+    try {
+      await navigator.clipboard.writeText(htmlGerado);
+      setStatus('HTML copiado para a área de transferência.', 'var(--ok)');
+    } catch (e) {
+      setStatus('Não foi possível copiar automaticamente. Selecione o texto manualmente.', 'var(--warn)');
     }
-  </script>
+  }
 
-</body>
-</html>
+  function limpar() {
+    document.getElementById('input-html').value = '';
+    document.getElementById('preview-frame').style.display = 'none';
+    document.getElementById('preview-empty').style.display = 'flex';
+    document.getElementById('btn-download').style.display = 'none';
+    document.getElementById('btn-copy').style.display = 'none';
+    setStatus('');
+    htmlGerado = '';
+  }
+
+  document.getElementById('btn-gerar').addEventListener('click', gerarDocumento);
+  document.getElementById('btn-limpar').addEventListener('click', limpar);
+  document.getElementById('btn-download').addEventListener('click', baixarHTML);
+  document.getElementById('btn-copy').addEventListener('click', copiarHTML);
+</script>
